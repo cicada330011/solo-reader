@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Solo Reader</string>
+    <string name="title_activity_main">Solo Reader</string>
+    <string name="package_name">com.soloair.reader</string>
+    <string name="custom_url_scheme">com.soloair.reader</string>
+</resources>
