@@ -1,32 +1,52 @@
-#bs{position:fixed;z-index:5;left:0;right:0;bottom:0;top:0;padding-top:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 68px);display:flex;flex-direction:column;background:#4a2d16}
+/* Home shelf: a walnut bookcase drawn with gradients and a generated wood grain. */
+#bs{position:fixed;z-index:5;left:0;right:0;bottom:0;top:0;padding-top:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 68px);display:flex;flex-direction:column;
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .22' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .03 0 0 0 0 0 2.4 0 0 0 -.8'/%3E%3C/filter%3E%3Crect width='320' height='120' filter='url(%23g)'/%3E%3C/svg%3E");
+ --wood:var(--grain),linear-gradient(#a86f40,#7a4722 45%,#5a3015);
+ background:linear-gradient(#1c0f07 60px,#2a1609)}
 #bs[hidden]{display:none}
-#bs-rows{flex:1;overflow-y:auto;overscroll-behavior:contain}
-.bs-row{display:flex;align-items:flex-end;padding:18px 10px 0;border-bottom:14px solid #c08a4a;box-shadow:inset 0 14px 18px #0006,0 4px 6px #0007;min-height:170px}
-.bs-book{border:0;padding:0;color:#fff;font:inherit;cursor:pointer}
-.cover .bs-row{gap:10px;align-items:stretch}
-.cover .bs-book{flex:0 0 calc((100% - 20px)/3);background:none;display:flex;flex-direction:column;justify-content:flex-end}
-.cover .bs-face{aspect-ratio:2/3;width:100%;border-radius:2px 4px 4px 2px;background:#57798a center/cover;box-shadow:2px 3px 8px #0009}
-.cover .bs-name{font-size:12px;line-height:1.4;padding:5px 0 6px;overflow-wrap:anywhere}
-.spine .bs-row{gap:3px;justify-content:center;min-height:230px}
-.spine .bs-book{width:42px;border-radius:4px 4px 1px 1px;box-shadow:inset 3px 0 5px #fff3,inset -4px 0 6px #0006;display:flex;align-items:center;justify-content:center;overflow:hidden;border-block:5px double #e6c27a}
-.spine .bs-name{writing-mode:vertical-rl;max-height:100%;font-size:12px;line-height:1.25;padding:6px 2px;overflow-wrap:anywhere}
-#bs nav{display:flex;justify-content:center;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#f3e6cf}
-#bs nav button{border:1px solid #9b7a50;border-radius:8px;padding:8px 22px;background:none;color:#3b2412;font:inherit}
-#bs nav button[aria-pressed=true]{background:#6b4423;color:#fff}
-/* the top bar sits on solid wood, and nothing of the 3D shelf shows through */
-#bs{background:linear-gradient(#2e1a0b,#4a2d16 140px)}
-.bs-row{border-image:none;border-bottom:16px solid #9a6633;box-shadow:inset 0 22px 26px #0009,0 7px 9px #0009}
-.spine .bs-row{gap:1px;min-height:250px;background:linear-gradient(90deg,#0005,#0000 12% 88%,#0005)}
-.spine .bs-book{position:relative;border:0;border-radius:3px 3px 1px 1px;background-color:var(--c);box-shadow:3px 0 6px #0008;
- background-image:linear-gradient(90deg,#000a,#0003 9%,#fff3 30%,#fff0 52%,#0004 82%,#000b),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E")}
-/* raised bands with gold lines, head and tail */
-.spine .bs-book::before,.spine .bs-book::after{content:"";position:absolute;left:0;right:0;height:13px;pointer-events:none;
- background:linear-gradient(#0007,#d9b66f 2px,#fff2 4px 9px,#d9b66f 11px,#0008)}
-.spine .bs-book::before{top:14px}.spine .bs-book::after{bottom:14px}
-.spine .bs-name{max-height:calc(100% - 60px);overflow:hidden;font-family:Georgia,"Noto Serif","Noto Serif Bengali",serif;font-weight:600;letter-spacing:.4px;color:#f1d897;text-shadow:0 1px 1px #000d}
-.bs-face,.spine .bs-book{position:relative}
-.bs-tags{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding:3px}
-.bs-tags b{font:600 11px sans-serif;padding:2px 6px;border-radius:8px;background:#000c;color:#fff}
-.bs-tags .last{background:#e0a100;color:#201400}.bs-tags .done{background:#1f7a3a}
-.spine .bs-tags{top:auto;bottom:30px;align-items:center;padding:0}
-.spine .bs-tags b{font-size:9px;padding:1px 4px}
+#bs-rows{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border:solid transparent;border-width:8px 9px 0;
+ background:var(--grain) padding-box,radial-gradient(120% 60% at 50% 0,#6b3d1c,#2b1609 70%) padding-box,var(--wood) border-box;background-attachment:local,local,scroll;
+ box-shadow:inset 0 0 0 1px #d59a5e66}
+.bs-row{position:relative;display:flex;align-items:flex-end;padding:16px 6px 16px;box-shadow:inset 0 18px 22px #000a,inset 10px 0 14px -6px #0009,inset -10px 0 14px -6px #0009}
+/* the thick board under each row */
+.bs-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:var(--wood);
+ border-top:2px solid #c98f55;border-bottom:2px solid #2c1508;box-shadow:0 7px 10px #000a}
+.bs-book{position:relative;z-index:1;border:0;padding:0;font:inherit;color:#f6e6c8;cursor:pointer}
+.bs-book:active{transform:translateY(-3px)}
+
+.cover .bs-row{gap:14px;align-items:stretch;padding-inline:7px}
+.cover .bs-book{flex:0 0 calc((100% - (var(--per) - 1)*14px)/var(--per));min-width:0;background:none;display:flex;flex-direction:column;justify-content:flex-end}
+/* upright divider in the gap beside each book */
+.cover .bs-book:not(:last-child)::after{content:"";position:absolute;right:-11px;top:-16px;bottom:0;width:8px;background:var(--grain),linear-gradient(90deg,#3a1d0b,#9a6436 45%,#4a250f);box-shadow:3px 0 6px #0008}
+.bs-face{display:block;position:relative;aspect-ratio:2/3;width:100%;border-radius:1px 3px 3px 1px;background:#3a2a1c center/cover;box-shadow:3px 0 0 -1px #cdbb98,5px 1px 0 -1px #2a160a,7px 4px 10px #000b}
+.bs-face::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0007,#fff3 4%,#0004 8%,#fff0 14%,#fff0 70%,#0003)}
+.cover .bs-name{font-size:11px;line-height:1.35;padding:6px 0 3px;overflow-wrap:anywhere;text-shadow:0 1px 2px #000}
+
+.spine .bs-row{gap:3px;justify-content:center;min-height:250px}
+.spine .bs-book{flex:none;width:var(--w);height:var(--h);display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px 40px;overflow:hidden;border-radius:5px 5px 2px 2px;color:var(--ink,#f0deb4);
+ background:linear-gradient(90deg,#000c,#0002 12%,#fff2 32%,#fff0 55%,#0005 85%,#000d),linear-gradient(var(--a),var(--b,var(--a)));
+ box-shadow:4px 2px 8px #000a,inset 0 2px 1px #fff3}
+/* a faint strip of the cover's own artwork, and cloth grain */
+.spine .bs-book::before{content:"";position:absolute;inset:0;background:var(--art,none) left center/auto 100%;opacity:.28;mix-blend-mode:screen;pointer-events:none}
+.spine .bs-book::after{content:"";position:absolute;inset:26px 4px 34px;border-block:1px solid color-mix(in srgb,var(--ink,#f0deb4) 55%,transparent);pointer-events:none}
+.spine .style1::after{border-block-width:3px;border-block-style:double}
+.spine .style2::after{inset:26px 4px 34px;border:1px solid color-mix(in srgb,var(--ink,#f0deb4) 35%,transparent);border-radius:2px}
+.bs-by{position:relative;height:16px;max-width:100%;font-size:7.5px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9dcc3}
+.spine .bs-name{position:relative;flex:1;min-height:0;writing-mode:vertical-rl;margin-top:6px;overflow:hidden;font-weight:700;line-height:1.2;overflow-wrap:anywhere;text-align:center;font-family:Georgia,"Noto Serif","Noto Serif Bengali",serif;text-shadow:0 1px 2px #000}
+
+.bs-tags{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding:4px}
+.bs-tags b{font:600 10px sans-serif;padding:2px 5px;border-radius:4px;border:1px solid #e09a20;background:#1a0f05e6;color:#ffb830}
+.bs-tags .last{background:#e0a100;color:#201400}
+.bs-tags .done{background:#1f7a3a;border-color:#6fd08e;color:#fff}
+.spine .bs-tags{top:auto;bottom:4px;align-items:center;gap:1px;padding:0}
+.spine .bs-tags b{font-size:9px;padding:0 3px;line-height:14px}
+
+#bs nav{display:flex;justify-content:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));background:var(--wood);border-top:2px solid #c98f55;box-shadow:0 -5px 10px #0008;z-index:2}
+#bs nav button{min-width:130px;min-height:42px;border:1px solid #b9854f;background:#2a1608;color:#ecd3ab;font:inherit}
+#bs nav button:first-child{border-radius:9px 0 0 9px}
+#bs nav button:last-child{border-radius:0 9px 9px 0}
+#bs nav button[aria-pressed=true]{background:linear-gradient(#e8bd86,#b9854f);color:#2a1608}
+/* the app's own toolbar buttons, made readable on the dark wood while the shelf is showing */
+body:has(#bs:not([hidden])) #bar button{color:#e7bd84}
+.spine .bs-book::before{filter:blur(4px);opacity:.2}
+.bs-empty{flex:none}

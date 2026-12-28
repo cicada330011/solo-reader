@@ -16,15 +16,41 @@ root.querySelectorAll('nav button').forEach((b) => (b.onclick = () => {
   draw();
 }));
 
-function tint(url, book) {
-  const img = new Image();
-  img.onload = () => {
-    const g = document.createElement('canvas').getContext('2d');
-    g.drawImage(img, 0, 0, 1, 1);
-    const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
-    book.style.setProperty('--c', `rgb(${r * 0.7},${gr * 0.7},${b * 0.7})`);
-  };
-  img.src = url;
+// Spine colours come from the cover itself: the commonest shades of its upper and lower half
+// for the cloth, its most vivid light shade for the lettering. Kept in memory only.
+const palettes = new Map();
+function palette(url) {
+  if (!palettes.has(url)) palettes.set(url, new Promise((done) => {
+    const img = new Image();
+    img.onload = () => {
+      const g = Object.assign(document.createElement('canvas'), { width: 24, height: 36 }).getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, 24, 36);
+      const px = g.getImageData(0, 0, 24, 36).data;
+      const common = (from, to) => {
+        const bins = new Map();
+        for (let i = from * 4; i < to * 4; i += 4) {
+          const k = ((px[i] >> 6) << 4) | ((px[i + 1] >> 6) << 2) | (px[i + 2] >> 6);
+          const c = bins.get(k) || [0, 0, 0, 0];
+          c[0] += px[i]; c[1] += px[i + 1]; c[2] += px[i + 2]; c[3]++;
+          bins.set(k, c);
+        }
+        const [r, gr, bl, n] = [...bins.values()].sort((x, y) => y[3] - x[3])[0];
+        return [r / n, gr / n, bl / n];
+      };
+      let ink = [240, 222, 180], best = 60;
+      for (let i = 0; i < px.length; i += 4) {
+        const c = [px[i], px[i + 1], px[i + 2]], hi = Math.max(...c), score = hi - Math.min(...c);
+        if (hi > 150 && score > best) { best = score; ink = c; }
+      }
+      // cloth is kept dark enough for the lettering, lettering light enough for the cloth
+      const dark = (c) => { const l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; return c.map((v) => Math.round(v * Math.min(1, 85 / (l || 1)))); };
+      const light = ink.map((v) => Math.round(v + (255 - v) * 0.3));
+      done({ '--a': `rgb(${dark(common(0, 432))})`, '--b': `rgb(${dark(common(432, 864))})`, '--ink': `rgb(${light})`, '--art': `url(${url})` });
+    };
+    img.onerror = () => done(null);
+    img.src = url;
+  }));
+  return palettes.get(url);
 }
 
 async function coverUrl(id) {
@@ -35,18 +61,36 @@ async function coverUrl(id) {
   return urls.get(id);
 }
 
+// The hidden 3D shelf only opens a book once it has turned face out. Turn it for this one opening;
+// the saved setting is left alone.
+let turned = false, left = false;
+function openBook(id) {
+  const f = window.folio;
+  if (!f.shelf.coverView) { f.shelf.coverView = true; turned = true; }
+  f.openBookById(id);
+}
+function turnBack() {
+  if (!turned) return;
+  if (document.body.dataset.mode !== 'shelf') left = true;
+  else if (left && !window.folio.pending) turned = left = window.folio.shelf.coverView = false;
+}
+
 function draw() {
-  const sorted = window.folio?.shelf?.entries?.map((e) => e.meta).filter(Boolean);
+  turnBack();
+  const sorted = window.folio?.shelf?.rows?.flatMap((r) => r.entries.map((e) => e.meta));
   const books = sorted?.length ? sorted : window.folio?.metas || [];
   root.hidden = !books.length || document.body.dataset.mode !== 'shelf';
   if (root.hidden) return;
-  const key = view + innerWidth + books.map((b) => [b.id, b.title, b.openedAt, b.atPage, b.done]).join();
+  const key = view + innerWidth + 'x' + innerHeight + books.map((b) => [b.id, b.title, b.author, b.pages, b.openedAt, b.atPage, b.done]).join();
   if (key === drawn) return;
   drawn = key;
   root.className = view;
   root.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
   rows.textContent = '';
-  const per = view === 'cover' ? 3 : Math.max(1, Math.floor((innerWidth - 20) / 55));
+  const per = view === 'cover'
+    ? Math.max(3, Math.floor((innerWidth - 24) / (innerWidth < 600 ? 90 : 150)))
+    : Math.max(1, Math.floor((innerWidth - 30) / 49));
+  rows.style.setProperty('--per', per);
   let row;
   const last = books.reduce((a, b) => ((b.openedAt || 0) > (a?.openedAt || 0) ? b : a), null);
   books.forEach((m, i) => {
@@ -59,12 +103,14 @@ function draw() {
       book.append(face, name);
     } else {
       const n = [...String(m.id)].reduce((a, c) => a + c.charCodeAt(0), 0);
-      book.style.setProperty('--c', COLORS[n % COLORS.length]);
-      book.style.height = 196 + (n % 5) * 9 + 'px';
-      book.style.width = 40 + (n % 4) * 4 + 'px';
-      // bind the spine in the cover's own colour, darkened so the gold title stays readable
-      coverUrl(m.id).then((u) => u && tint(u, book));
-      book.append(name);
+      book.style.setProperty('--h', 204 + (n % 4) * 6 + 'px');
+      book.style.setProperty('--w', 40 + (n % 3) * 3 + 'px');
+      book.style.setProperty('--a', COLORS[n % COLORS.length]);
+      book.classList.add('style' + (n % 3));
+      const by = Object.assign(document.createElement('span'), { className: 'bs-by', textContent: m.author || '', dir: 'auto' });
+      name.style.fontSize = m.title.length > 34 ? '10px' : m.title.length > 18 ? '11.5px' : '14px';
+      book.append(by, name);
+      coverUrl(m.id).then((u) => u && palette(u)).then((p) => p && Object.entries(p).forEach(([k, v]) => book.style.setProperty(k, v)));
     }
     const pct = m.done ? 100 : m.atPage && m.pages ? Math.round((100 * m.atPage) / m.pages) : 0;
     const tags = [m === last && ['last', view === 'cover' ? 'শেষ পড়া' : '★'], m.done ? ['done', view === 'cover' ? '✓ পড়া শেষ' : '✓'] : pct && ['pct', pct + '%']].filter(Boolean);
@@ -73,8 +119,12 @@ function draw() {
     tags.forEach(([c, t]) => box.append(Object.assign(document.createElement('b'), { className: c, textContent: t })));
     host.append(box);
     book.title = [m.title, m === last && 'শেষ পড়া', m.done ? 'পড়া শেষ' : pct && pct + '%'].filter(Boolean).join(' · ');
-    book.onclick = () => window.folio.openBookById(m.id);
+    book.onclick = () => openBook(m.id);
     row.append(book);
   });
+  // empty shelves down to the foot of the bookcase
+  if (row) for (let n = 0; n < 8 && rows.scrollHeight <= rows.clientHeight && rows.lastChild.offsetTop + rows.lastChild.offsetHeight * 1.6 < rows.offsetTop + rows.clientHeight; n++) {
+    rows.append(Object.assign(document.createElement('div'), { className: 'bs-row bs-empty', style: `height:${row.offsetHeight}px` }));
+  }
 }
 setInterval(draw, 400);
